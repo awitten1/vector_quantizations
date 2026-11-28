@@ -1,0 +1,12 @@
+[package]
+name = "rabitq-tutorial"
+version = "0.1.0"
+edition = "2024"
+description = "A from-scratch, heavily commented implementation of RaBitQ for learning"
+
+[dependencies]
+# Intentionally empty: every piece (RNG, rotation, bit tricks) is written out
+# in src/ so you can read all of it.
+
+[profile.release]
+debug = true
