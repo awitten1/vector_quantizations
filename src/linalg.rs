@@ -19,7 +19,7 @@ pub fn l2_sq(a: &[f32], b: &[f32]) -> f32 {
 
 pub fn sub(a: &[f32], b: &[f32]) -> Vec<f32> {
     assert_eq!(a.len(), b.len());
-    a.iter().zip(b).map(|(x, y)| x - y).collect()
+    a.iter().zip(b).map(|(x, y)| x - y).collect::<Vec<f32>>()
 }
 
 /// `a·s + b·t`, handy for building vectors with a chosen correlation.

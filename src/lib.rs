@@ -14,7 +14,8 @@
 //!
 //! Each module builds on the previous one:
 //!
-//! 1. [`rng`], [`linalg`], [`bits`], [`stats`]: small helpers. No external crates.
+//! 1. [`rng`], [`linalg`], [`bits`], [`stats`]: small helpers
+//!    (randomness comes from the `rand` crate).
 //! 2. [`quantizer`]: the *index side*. Normalize, randomly rotate, keep the signs.
 //! 3. [`query`]: the *query side*. Rotate the same way, then quantize to 4 bits.
 //! 4. [`estimator`]: put the two together to get an unbiased distance estimate

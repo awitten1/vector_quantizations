@@ -1,4 +1,4 @@
-//! A tiny, dependency-free random number generator.
+//! Random numbers, via the `rand` and `rand_distr` crates.
 //!
 //! RaBitQ uses randomness in two places:
 //!
@@ -7,57 +7,41 @@
 //! 2. **randomized rounding** when the query is scalar-quantized
 //!    (see [`crate::query`]).
 //!
-//! We write our own generator (SplitMix64 for bits, Box–Muller for Gaussians)
-//! so the crate needs no dependencies and every lesson can be reproduced from
-//! its seed. This is not a cryptographic RNG, and it doesn't need to be.
+//! [`Rng`] is a thin wrapper around [`rand::rngs::StdRng`], seeded explicitly
+//! so every lesson is reproducible. It adds the few vector-shaped helpers the
+//! lessons need (`gaussian_vec`, `unit_vec`). `StdRng`'s algorithm can change
+//! between `rand` releases, so exact numbers are reproducible for the version
+//! pinned in `Cargo.lock`.
 
-pub struct Rng {
-    state: u64,
-    /// Box–Muller produces Gaussians in pairs; we keep the second one here.
-    spare_gaussian: Option<f64>,
-}
+use rand::rngs::StdRng;
+use rand::{RngExt, SeedableRng};
+use rand_distr::StandardNormal;
+
+pub struct Rng(StdRng);
 
 impl Rng {
     pub fn new(seed: u64) -> Self {
-        Self { state: seed, spare_gaussian: None }
-    }
-
-    /// SplitMix64: a fast, well-mixed 64-bit generator.
-    pub fn next_u64(&mut self) -> u64 {
-        self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.state;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^ (z >> 31)
+        Self(StdRng::seed_from_u64(seed))
     }
 
     /// Uniform sample in `[0, 1)`.
     pub fn uniform(&mut self) -> f64 {
-        // Use the top 53 bits so every value is exactly representable as f64.
-        (self.next_u64() >> 11) as f64 * (1.0 / (1u64 << 53) as f64)
+        self.0.random()
     }
 
     /// Uniform integer in `0..n`.
     pub fn below(&mut self, n: usize) -> usize {
-        (self.uniform() * n as f64) as usize
+        self.0.random_range(0..n)
     }
 
-    /// Standard normal sample (mean 0, variance 1) via the Box–Muller transform.
+    /// Standard normal sample (mean 0, variance 1).
     pub fn gaussian(&mut self) -> f64 {
-        if let Some(z) = self.spare_gaussian.take() {
-            return z;
-        }
-        let u1 = 1.0 - self.uniform(); // in (0, 1], so ln(u1) is finite
-        let u2 = self.uniform();
-        let r = (-2.0 * u1.ln()).sqrt();
-        let theta = 2.0 * std::f64::consts::PI * u2;
-        self.spare_gaussian = Some(r * theta.sin());
-        r * theta.cos()
+        self.0.sample(StandardNormal)
     }
 
     /// A vector of `n` independent standard normal samples.
     pub fn gaussian_vec(&mut self, n: usize) -> Vec<f32> {
-        (0..n).map(|_| self.gaussian() as f32).collect()
+        (0..n).map(|_| self.0.sample::<f32, _>(StandardNormal)).collect()
     }
 
     /// A vector drawn uniformly from the unit sphere in `n` dimensions.

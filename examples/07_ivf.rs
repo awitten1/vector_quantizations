@@ -88,7 +88,7 @@ fn main() {
            nearby centroid, a query and its neighbors no longer point in almost the\n  \
            same direction, so ⟨o,q⟩ is smaller and the ε₀ = 1.9 bound is breached a\n  \
            bit more often. Setting EPSILON_0 = 2.5 in src/estimator.rs wins it back\n  \
-           (≈0.998 recall for ≈70 exact distances, still far fewer than flat).\n\
+           (≈0.999 recall for under 70 exact distances, still far fewer than flat).\n\
          • Lowering nprobe scans fewer codes. Recall can now drop for a different\n  \
            reason: a true neighbor sitting in a cluster we didn't probe. That is an\n  \
            IVF effect, not a RaBitQ one.\n\n\

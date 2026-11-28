@@ -81,7 +81,7 @@ pub struct RaBitQ {
 impl RaBitQ {
     /// Quantizer with a uniformly random rotation drawn from `seed`.
     pub fn new(dim: usize, centroid: Vec<f32>, seed: u64) -> Self {
-        let padded_dim = dim.div_ceil(64) * 64;
+        let padded_dim = ((dim + 63)/64) * 64;
         let mut rng = Rng::new(seed);
         let rotation = Matrix::random_orthogonal(padded_dim, &mut rng);
         Self::with_rotation(dim, centroid, rotation)

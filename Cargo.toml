@@ -5,8 +5,10 @@ edition = "2024"
 description = "A from-scratch, heavily commented implementation of RaBitQ for learning"
 
 [dependencies]
-# Intentionally empty: every piece (RNG, rotation, bit tricks) is written out
-# in src/ so you can read all of it.
+rand = "0.10"
+rand_distr = "0.6"
+# Only used for random numbers. Everything RaBitQ-specific (rotation, codes,
+# estimator, bit tricks) is written out in src/ so you can read all of it.
 
 [profile.release]
 debug = true

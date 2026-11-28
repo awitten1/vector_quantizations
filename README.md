@@ -1,8 +1,9 @@
 # Learning RaBitQ in Rust
 
 A from-scratch, heavily commented implementation of **RaBitQ** (Gao & Long,
-SIGMOD 2024) built for learning. It has no dependencies, so every piece
-(the RNG, the random rotation, the bit tricks) is in `src/` for you to read.
+SIGMOD 2024) built for learning. The only dependencies are `rand` and
+`rand_distr` for random numbers. Everything RaBitQ-specific (the random rotation,
+the codes, the estimator, the bit tricks) is in `src/` for you to read.
 
 RaBitQ compresses a `D`-dimensional float vector to **D bits plus 3 scalars**
 (~18× smaller at D = 128) and still estimates distances **without bias** and
