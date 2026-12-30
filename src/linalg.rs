@@ -2,9 +2,15 @@
 
 use crate::rng::Rng;
 
+/// Inner product `⟨a, b⟩`.
+///
+/// A plain `.sum()` must add strictly left to right, because float addition is
+/// not associative, and that prevents SIMD. The `algebraic_*` operations let the
+/// compiler reorder just these additions (like C++'s `-fassociative-math`, but
+/// only here), so the last few bits of the result can vary.
 pub fn dot(a: &[f32], b: &[f32]) -> f32 {
     assert_eq!(a.len(), b.len());
-    a.iter().zip(b).map(|(x, y)| x * y).sum()
+    a.iter().zip(b).fold(0.0f32, |sum, (x, y)| sum.algebraic_add(x.algebraic_mul(*y)))
 }
 
 pub fn norm(a: &[f32]) -> f32 {

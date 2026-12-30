@@ -12,3 +12,10 @@ rand_distr = "0.6"
 
 [profile.release]
 debug = true
+
+[dev-dependencies]
+criterion = "0.8.2"
+
+[[bench]]
+name = "estimate"
+harness = false # criterion provides its own main()
